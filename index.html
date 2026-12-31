@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive DDR</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="schematic.css">
+<link rel="stylesheet" href="telemetry.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="well">
+    <h1 id="well-name">Daily Drilling Report</h1>
+    <p id="well-meta"></p>
+  </div>
+  <dl class="readouts">
+    <div><dt>Rig Time</dt><dd id="r-time">–</dd></div>
+    <div><dt>Day</dt><dd id="r-day">–</dd></div>
+  </dl>
+</header>
+
+<!-- Telemetry HUD: filled by telemetry.js. WOB, RPM and ROP are reported ranges, never interpolated. -->
+<dl class="hud" id="hud">
+  <div title="Interpolated within a drilling step between its reported start and end depths"><dt>Hole Depth MD</dt><dd id="r-md">–</dd><dd class="sub" id="r-tip"></dd></div>
+  <div title="Calculated from the reported surveys and matched to the TVD in the daily reports"><dt>Hole Depth TVD</dt><dd id="h-tvd">–</dd><dd class="sub">From surveys</dd></div>
+  <div title="Last reported mud check at this time"><dt>Mud Weight (MW)</dt><dd id="h-mw">–</dd><dd class="sub" id="h-mw-sub"></dd></div>
+  <div><dt>WOB</dt><dd id="h-wob">–</dd><dd class="sub" id="h-wob-sub"></dd></div>
+  <div><dt>RPM</dt><dd id="h-rpm">–</dd><dd class="sub" id="h-rpm-sub"></dd></div>
+  <div><dt>ROP</dt><dd id="h-rop">–</dd><dd class="sub" id="h-rop-sub"></dd></div>
+  <div id="r-npt-box" title="From the daily reports, 55.25 h in total. The Time Analysis workbook gives 55 h."><dt>Cumulative NPT</dt><dd id="r-npt">–</dd><dd class="sub" id="h-npt-sub"></dd></div>
+  <div class="h-prog"><dt>Well Time Progress</dt><dd id="h-prog">–</dd><dd class="bar"><i id="h-prog-fill"></i></dd></div>
+</dl>
+
+<main class="stage">
+  <section class="pane chart-pane" aria-labelledby="chart-h">
+    <div class="pane-head">
+      <h2 id="chart-h">Depth vs. Time</h2>
+      <ul class="legend">
+        <li><i class="k-actual"></i>Actual</li>
+        <li><i class="k-plan"></i>Planned</li>
+        <li><i class="k-npt"></i>NPT day</li>
+        <li><i class="k-shoe"></i>Casing shoe</li>
+      </ul>
+    </div>
+    <div id="chart" class="chart"></div>
+  </section>
+
+  <section class="pane view-pane" aria-labelledby="view-h">
+    <div class="pane-head">
+      <h2 id="view-h">Wellbore Schematic</h2>
+      <span id="view-scope" class="muted"></span>
+    </div>
+    <!-- schematic.js draws in #viewport and listens through window.DDR.subscribe(). -->
+    <div id="viewport" class="viewport">
+      <svg id="wellbore-svg" aria-hidden="true"></svg>
+      <div id="focus" class="focus"><span id="focus-chip"></span></div>
+    </div>
+    <div id="step" class="step">
+      <div class="step-line">
+        <strong id="step-name"></strong>
+        <span id="step-npt" class="tag-npt" hidden>NPT</span>
+        <span id="step-depth" class="muted"></span>
+        <span id="step-time" class="muted step-time"></span>
+      </div>
+      <p id="step-desc"></p>
+      <div class="step-bar"><i id="step-fill"></i></div>
+    </div>
+  </section>
+
+  <aside id="detail" class="pane detail" aria-label="Daily report detail"></aside>
+</main>
+
+<footer class="player" aria-label="Timeline player">
+  <div class="controls">
+    <div class="grp">
+      <button type="button" class="toggle" id="b-slow" aria-pressed="true" title="Slows playback during Casing, Cementing, Completion, Well Testing and NPT steps">Smart Slow-Mo: <b>ON</b></button>
+      <button type="button" class="toggle" id="b-zoom" aria-pressed="true" title="Zooms the schematic in on Cementing, Completion, Well Testing and NPT steps">Auto-Zoom: <b>ON</b></button>
+    </div>
+    <button type="button" id="b-day-prev" title="Previous day (Shift + Left)">Day −</button>
+    <button type="button" id="b-step-prev" title="Previous step (Left)">Step −</button>
+    <button type="button" id="b-play" class="play" title="Play / Pause (Space)">Play</button>
+    <button type="button" id="b-step-next" title="Next step (Right)">Step +</button>
+    <button type="button" id="b-day-next" title="Next day (Shift + Right)">Day +</button>
+    <div class="grp end">
+      <button type="button" id="b-snap" title="Pause and open a summary card of this day to copy or print">Snapshot<span class="wide"> / Export Summary</span></button>
+      <button type="button" id="b-legend">Legend</button>
+      <div class="speeds" role="group" aria-label="Playback speed" id="speeds"></div>
+    </div>
+  </div>
+  <section class="day" aria-label="24-hour time breakdown">
+    <div class="day-head"><h2 id="day-title">24-Hour Breakdown</h2><ul id="day-legend"></ul></div>
+    <div class="day-bar" id="day-bar"><div id="day-segs"></div><div class="day-now" id="day-now"></div></div>
+    <div class="day-ticks" id="day-ticks" aria-hidden="true"></div>
+  </section>
+  <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Rig time">
+    <div class="scrub-phases" id="scrub-phases"></div>
+    <div class="scrub-track" id="scrub-track"><i id="scrub-fill"></i></div>
+    <div class="scrub-ticks" id="scrub-ticks"></div>
+    <div class="scrub-head" id="scrub-head"></div>
+  </div>
+</footer>
+
+<div id="tip" class="tip" hidden></div>
+
+<dialog id="snap" class="snap" aria-labelledby="snap-title">
+  <div class="snap-bar">
+    <span id="snap-msg" role="status"></span>
+    <button type="button" id="snap-copy">Copy Summary</button>
+    <button type="button" id="snap-print" class="play">Print / Save as PDF</button>
+    <button type="button" id="snap-close">Close</button>
+  </div>
+  <article id="card" class="card"></article>
+</dialog>
+<dialog id="legend" class="legend-box" aria-labelledby="legend-title"></dialog>
+
+<div id="loader" class="loader">
+  <div id="loader-box">
+    <p id="loader-msg">Loading data.json</p>
+    <div id="loader-help" hidden>
+      <p>The browser cannot read data.json when the page is opened straight from disk. Close this tab and double-click <b>start-dashboard.bat</b> in the project folder, or select data.json here.</p>
+      <label class="pick">Select data.json<input type="file" id="pick" accept=".json,application/json"></label>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script src="schematic.js"></script>
+<script src="telemetry.js"></script>
+</body>
+</html>

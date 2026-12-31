@@ -1,0 +1,16 @@
+/* Rig and wellbore schematic (Phase 3). Drawing colours live in schematic.js. */
+.viewport { overflow: hidden; background: #070b10; }
+.viewport .sch-layer { pointer-events: none; will-change: transform; contain: strict; }
+.viewport text { font-family: var(--font); font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.viewport .hi { fill: var(--ink); }
+.viewport .sm { font-size: 10px; }
+.viewport .hd { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.viewport .halo { paint-order: stroke; stroke: #0a1016; stroke-width: 3px; stroke-linejoin: round; }
+.viewport .lead { stroke: #5b7081; stroke-width: 1; fill: none; }
+.viewport .fm { transition: fill .3s; }
+.viewport .fm.open { fill: var(--ink); }
+.viewport .fm.now { fill: #ffd479; }
+.viewport .chip { fill: #0d151d; fill-opacity: .92; stroke: #3b5060; }
+.viewport .npt-t { fill: #fff; font-weight: 600; }
+.viewport .sch-layer { transform-origin: 0 0; }
+.viewport .tipped { fill: var(--flag); font-size: 10px; pointer-events: auto; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }

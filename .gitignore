@@ -1,0 +1,13 @@
+# Raw DDR workbooks and drilling program: they contain staff names. Never commit or push.
+source_data/
+
+# Raw source files anywhere else in the project, including Office lock files
+*.xls
+*.xlsx
+*.xlsm
+*.pdf
+~$*
+
+# Windows clutter
+Thumbs.db
+desktop.ini
